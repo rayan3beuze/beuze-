@@ -1,0 +1,495 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0B1B3A">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon-192.png">
+<title>Beuze CI</title>
+<style>
+:root{--nuit:#0B1B3A;--nuit2:#12295A;--nuit3:#1A3770;--bleu:#2563EB;--menthe:#22D3A6;--blanc:#F5F8FF;--gris:#9DB4E0;--err:#F7C1C1;--out:cubic-bezier(.22,1,.36,1);--spring:cubic-bezier(.34,1.56,.64,1)}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--nuit);color:var(--blanc);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;-webkit-text-size-adjust:100%}
+#app{max-width:480px;margin:0 auto;min-height:100vh;min-height:100dvh;display:flex;flex-direction:column}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer;border:0;background:none;padding:0}
+.hdr{display:flex;align-items:center;gap:10px;padding:14px 16px 8px;padding-top:calc(14px + env(safe-area-inset-top))}
+.hdr .name{flex:1;font-size:18px;font-weight:600}
+.pill{background:rgba(34,211,166,.16);color:var(--menthe);font-size:13px;font-weight:600;padding:4px 10px;border-radius:999px}
+.pop{animation:pop .4s var(--spring)}
+@keyframes pop{50%{transform:scale(1.25)}}
+main{flex:1;padding:0 16px 100px}
+.enter{animation:enter .3s var(--out) both}
+@keyframes enter{from{opacity:0;transform:translateY(8px)}}
+.chips{display:flex;gap:6px;overflow-x:auto;padding:4px 0 12px;scrollbar-width:none}
+.chips::-webkit-scrollbar{display:none}
+.chip{flex:none;height:34px;padding:0 14px;border-radius:999px;background:var(--nuit2);color:var(--gris);font-size:14px;transition:background .2s,color .2s,transform .15s}
+.chip.on{background:var(--bleu);color:#fff}
+.chip:active,.opt:active,.btn:active{transform:scale(.97)}
+.note{font-size:12px;color:var(--gris);background:var(--nuit2);border-radius:10px;padding:8px 12px;margin-bottom:12px;line-height:1.4}
+.qwrap{margin-bottom:16px}
+.card{background:var(--nuit2);border-radius:16px;padding:14px}
+.tag{font-size:12px;color:var(--menthe);margin-bottom:6px}
+.q{font-size:17px;font-weight:600;line-height:1.35;margin-bottom:12px}
+.opt{width:100%;height:50px;border-radius:12px;background:var(--nuit3);position:relative;overflow:hidden;display:flex;justify-content:space-between;align-items:center;padding:0 14px;margin-bottom:8px;font-size:15px;text-align:left;transition:transform .15s}
+.opt .bar{position:absolute;inset:0;background:var(--bleu);opacity:.7;transform:scaleX(0);transform-origin:left;transition:transform .6s var(--out)}
+.opt .lbl,.opt .pct{position:relative}
+.opt .pct{font-weight:600}
+.opt.mine{outline:2px solid var(--menthe)}
+.share{margin-top:2px;height:40px;width:100%;border-radius:12px;background:rgba(34,211,166,.16);color:var(--menthe);font-size:14px;font-weight:600}
+.debate{background:var(--nuit2);border-radius:16px;padding:14px;margin-top:8px}
+.dh{display:flex;justify-content:space-between;align-items:center;font-size:13px;font-weight:600}
+.dh span{font-weight:400;color:var(--menthe);font-size:12px}
+.cm{display:flex;gap:8px;margin-top:12px}
+.av{flex:none;width:30px;height:30px;border-radius:50%;background:var(--nuit3);display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:600}
+.cb{flex:1;min-width:0}
+.cw{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--gris);margin-bottom:2px}
+.camp{padding:1px 8px;border-radius:999px;font-size:11px;font-weight:600;background:var(--bleu);color:#fff}
+.camp.b{background:var(--menthe);color:#04342C}
+.ct{font-size:14px;line-height:1.4;overflow-wrap:anywhere}
+.ca{display:flex;gap:14px;margin-top:4px}
+.ca button{font-size:12px;color:var(--gris);transition:transform .2s var(--spring),color .2s}
+.ca button.on{color:var(--menthe)}
+.row{display:flex;gap:8px;margin-top:14px}
+.inp{flex:1;min-width:0;height:44px;border-radius:12px;border:1px solid rgba(255,255,255,.18);background:var(--nuit);padding:0 12px;font-size:15px;outline:none}
+.inp:focus{border-color:var(--bleu)}
+.btn{flex:none;height:44px;padding:0 18px;border-radius:12px;background:var(--bleu);color:#fff;font-weight:600;font-size:15px;transition:transform .15s}
+.btn.alt{background:var(--nuit3)}
+.err{font-size:12px;color:var(--err);min-height:16px;margin-top:6px}
+.hint{font-size:12px;color:var(--gris);margin-top:10px}
+.punch{font-size:16px;line-height:1.4;color:var(--menthe);font-weight:600;margin-top:2px}
+.skel{height:150px;border-radius:16px;background:var(--nuit2);margin-bottom:16px;animation:sh 1.2s ease-in-out infinite}
+.skel.s{height:44px;margin:10px 0 0;border-radius:10px}
+@keyframes sh{50%{opacity:.5}}
+.empty{text-align:center;color:var(--gris);padding:40px 0;font-size:14px}
+.rk{display:flex;align-items:center;gap:12px;background:var(--nuit2);border-radius:12px;padding:10px 14px;margin-bottom:8px;animation:enter .3s var(--out) both}
+.rk.me{outline:2px solid var(--menthe)}
+.rk .n{width:24px;font-weight:600;color:var(--gris)}
+.rk .p{flex:1}
+.rk .s{font-weight:600;color:var(--menthe)}
+.prof{text-align:center;padding:16px 0}
+.prof .av{width:72px;height:72px;font-size:30px;margin:0 auto 10px;background:var(--bleu)}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:16px 0}
+.stat{background:var(--nuit2);border-radius:12px;padding:14px}
+.stat b{display:block;font-size:24px;color:var(--menthe)}
+.stat span{font-size:12px;color:var(--gris)}
+.nav{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:100%;max-width:480px;display:flex;background:var(--nuit2);padding-bottom:env(safe-area-inset-bottom);border-top:1px solid rgba(255,255,255,.06)}
+.tab{flex:1;height:60px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:11px;color:var(--gris);transition:color .2s}
+.tab.on{color:var(--menthe)}
+.tab .ic{transition:transform .25s var(--spring)}
+.tab.on .ic{transform:translateY(-2px) scale(1.12)}
+.toast{position:fixed;top:calc(16px + env(safe-area-inset-top));left:50%;transform:translateX(-50%);background:var(--menthe);color:#04342C;font-weight:600;font-size:14px;padding:10px 16px;border-radius:999px;z-index:9;animation:tin .35s var(--spring) both;max-width:90%;text-align:center}
+.toast.err{background:var(--err);color:#501313}
+.toast.out{opacity:0;transition:opacity .35s}
+@keyframes tin{from{opacity:0;transform:translate(-50%,-12px)}}
+.splash{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:24px;text-align:center}
+.splash h1{font-size:26px;margin:14px 0 4px}
+.splash p{color:var(--gris);margin:0 0 22px;font-size:15px;line-height:1.4}
+.splash .form{width:100%;max-width:320px;text-align:left}
+.splash .btn{width:100%;margin-top:10px}
+@media (prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;transition-duration:.01ms!important}}
+</style>
+</head>
+<body>
+<div id="app"></div>
+
+<script>
+/* ===== RÉGLAGES : seul bloc à modifier ===== */
+window.BEUZE_CONFIG = {
+  SUPABASE_URL: "https://wfrdwsefqxjwijbmabkw.supabase.co",        /* colle ici l'URL de ton projet Supabase */
+  SUPABASE_ANON_KEY: "sb_publishable_e_WLoLh-0MQrOcZ-xwF6Gg_x-R3lerv",   /* colle ici la clé "publishable" (sb_publishable_...) */
+  DEBATES_ENABLED: true,   /* false = cache les débats (lancement en douceur) */
+  JOKES_ENABLED: true,     /* false = cache les blagues du buzz */
+  POINTS_PER_VOTE: 10
+};
+</script>
+
+<script>
+(function(){
+'use strict';
+var CFG=window.BEUZE_CONFIG||{};
+var PTS=CFG.POINTS_PER_VOTE||10;
+var DEMO=!(CFG.SUPABASE_URL&&CFG.SUPABASE_ANON_KEY);
+var DEB=CFG.DEBATES_ENABLED!==false;
+var JOK=CFG.JOKES_ENABLED!==false;
+var JPTS=5;
+var CATS=[{id:'clashs',n:'Clashs'},{id:'musique',n:'Musique'},{id:'foot',n:'Foot'},{id:'series',n:'Séries'},{id:'rumeurs',n:'Rumeurs'},{id:'humour',n:'Humour'},{id:'blagues',n:'Blagues'},{id:'debats',n:'Débats'}];
+var TAGS={clashs:'Duel du moment',musique:'Musique',foot:'Pronostic',series:'Séries et films',rumeurs:'Vrai ou faux ?',humour:'Humour',blagues:'Blague du buzz',debats:'Débat du jour'};
+var BAD=['connard','connasse','imbecile','idiot','salaud','pute','merde','enculer','encule','batard','tuer','crever'];
+var ICON={home:'<path d="M3 11l9-8 9 8"/><path d="M5 10v10h14V10"/>',rank:'<path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0z"/><path d="M17 5h3v2a3 3 0 0 1-3 3M7 5H4v2a3 3 0 0 0 3 3"/>',me:'<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>'};
+
+/* ---------- outils ---------- */
+function $(s,r){return(r||document).querySelector(s)}
+function ap(e,c){if(c==null||c===false)return;if(Array.isArray(c)){c.forEach(function(x){ap(e,x)})}else{e.appendChild(typeof c==='object'?c:document.createTextNode(String(c)))}}
+function h(tag,p){var e=document.createElement(tag);p=p||{};for(var k in p){var v=p[k];if(v==null)continue;if(k==='class')e.className=v;else if(k==='style')e.style.cssText=v;else if(k.slice(0,2)==='on')e[k]=v;else e.setAttribute(k,v)}for(var i=2;i<arguments.length;i++)ap(e,arguments[i]);return e}
+function icon(name){var s=document.createElement('span');s.className='ic';s.innerHTML='<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+ICON[name]+'</svg>';return s}
+function logo(px){var s=document.createElement('span');s.style.display='inline-flex';s.innerHTML='<svg width="'+px+'" height="'+px+'" viewBox="0 0 36 36" role="img" aria-label="Logo Beuze CI"><rect width="36" height="36" rx="10" fill="#2563EB"/><path d="M9 11.5a3.5 3.5 0 0 1 3.5-3.5h11a3.5 3.5 0 0 1 3.5 3.5v8a3.5 3.5 0 0 1-3.5 3.5H17l-5 4v-4a3.5 3.5 0 0 1-3-3.5z" fill="#F5F8FF"/><path d="M13.5 15.5l3 3 5.5-6" fill="none" stroke="#2563EB" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/><circle cx="28" cy="8" r="3.2" fill="#22D3A6"/></svg>';return s}
+function toast(m,kind){var t=h('div',{class:'toast'+(kind==='err'?' err':''),role:'status'},m);document.body.appendChild(t);setTimeout(function(){t.classList.add('out')},1800);setTimeout(function(){t.remove()},2250)}
+function msg(e){var m=((e&&e.message)||'').toLowerCase();if(m.indexOf('duplicate')>-1||m.indexOf('unique')>-1||m.indexOf('pris')>-1)return 'Ce pseudo est déjà pris';if(m.indexOf('fetch')>-1||m.indexOf('network')>-1||m.indexOf('connexion')>-1)return 'Pas de connexion, réessaie';return 'Oups, réessaie dans un instant'}
+function norm(s){return s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'')}
+function badText(t){var n=norm(t);if(/https?:|www\.|\.com|\.ci\b/.test(n))return 'Les liens ne sont pas autorisés';if(/\d{8,}/.test(n.replace(/[\s.\-]/g,'')))return 'Les numéros ne sont pas autorisés';for(var i=0;i<BAD.length;i++){if(new RegExp('(^|[^a-z])'+BAD[i]).test(n))return 'Ton avis contient un mot interdit'}return ''}
+function countUp(el,to){var t0=performance.now();(function f(t){var k=Math.min(1,(t-t0)/600),e=1-Math.pow(1-k,3);el.textContent=Math.round(to*e)+' %';if(k<1)requestAnimationFrame(f)})(t0)}
+function percents(q){var t=q.votesA+q.votesB||1;var a=Math.round(q.votesA*100/t);return{a:a,b:100-a}}
+
+/* ---------- données de démonstration ---------- */
+var SEED=[
+{id:1,category:"clashs",kind:"vote",title:"Himra ou Didi B : qui est le roi du rap ivoire ?",a:"Himra",b:"Didi B",sa:600,sb:400},
+{id:2,category:"clashs",kind:"vote",title:"Himra ou Josey : qui domine la scène ivoirienne ?",a:"Himra",b:"Josey",sa:580,sb:420},
+{id:3,category:"clashs",kind:"vote",title:"Tam Sir ou Josey : qui met le plus l’ambiance ?",a:"Tam Sir",b:"Josey",sa:450,sb:550},
+{id:4,category:"clashs",kind:"vote",title:"Didi B ou Jeune Lion : qui va monter le plus haut ?",a:"Didi B",b:"Jeune Lion",sa:550,sb:450},
+{id:5,category:"musique",kind:"vote",title:"Coupé-décalé ou Afrobeats : qui règne sur les maquis ?",a:"Coupé-décalé",b:"Afrobeats",sa:520,sb:480},
+{id:6,category:"musique",kind:"vote",title:"Pour mettre le feu à un mariage : zouglou ou coupé-décalé ?",a:"Zouglou",b:"Coupé-décalé",sa:410,sb:590},
+{id:7,category:"musique",kind:"vote",title:"Himra, artiste de l’année aux Jayli Awards 2025 : tu valides ?",a:"Je valide",b:"Pas du tout",sa:820,sb:180},
+{id:8,category:"musique",kind:"vote",title:"Magic System ou Tiken Jah Fakoly : qui porte mieux la Côte d’Ivoire ?",a:"Magic System",b:"Tiken Jah Fakoly",sa:520,sb:480},
+{id:9,category:"foot",kind:"vote",title:"Éléphants : un grand parcours à la prochaine grande compétition ?",a:"Oui",b:"Non",sa:710,sb:290},
+{id:10,category:"foot",kind:"vote",title:"Un match, ça se vit au stade ou au maquis ?",a:"Au stade",b:"Au maquis",sa:440,sb:560},
+{id:11,category:"foot",kind:"vote",title:"Le foot ivoirien est ignoré chez nous. Vrai ou faux ?",a:"Vrai",b:"Faux",sa:790,sb:210},
+{id:12,category:"foot",kind:"vote",title:"Ligue 1 ou Premier League : ton camp ?",a:"Ligue 1",b:"Premier League",sa:430,sb:570},
+{id:13,category:"series",kind:"vote",title:"Série ivoirienne ou Nollywood : qui est meilleur ?",a:"Série ivoirienne",b:"Nollywood",sa:490,sb:510},
+{id:14,category:"series",kind:"vote",title:"Ce soir : télénovela ou série ivoirienne ?",a:"Télénovela",b:"Série ivoirienne",sa:370,sb:630},
+{id:15,category:"series",kind:"vote",title:"Dernière saison de ta série préférée : réussie ou ratée ?",a:"Réussie",b:"Ratée",sa:380,sb:620},
+{id:16,category:"series",kind:"vote",title:"Le cinéma ivoirien peut-il battre Nollywood ?",a:"Oui",b:"Jamais",sa:550,sb:450},
+{id:17,category:"rumeurs",kind:"vote",title:"Vrai ou faux : en 2025, Himra a été plus streamé en France que Didi B ?",a:"Vrai",b:"Faux",sa:700,sb:300},
+{id:18,category:"rumeurs",kind:"vote",title:"Vrai ou faux : un vrai fan ne critique jamais son artiste ?",a:"Vrai",b:"Faux",sa:290,sb:710},
+{id:19,category:"rumeurs",kind:"vote",title:"Vrai ou faux : le buzz rapporte plus que le talent ?",a:"Vrai",b:"Faux",sa:570,sb:430},
+{id:20,category:"rumeurs",kind:"vote",title:"Vrai ou faux : on ne peut plus rien dire sans être attaqué en ligne ?",a:"Vrai",b:"Faux",sa:680,sb:320},
+{id:21,category:"humour",kind:"vote",title:"Garba ou alloco : choisis ton camp !",a:"Garba",b:"Alloco",sa:600,sb:400},
+{id:22,category:"humour",kind:"vote",title:"Qui fait le plus rire : le quartier ou le bureau ?",a:"Le quartier",b:"Le bureau",sa:550,sb:450},
+{id:23,category:"humour",kind:"vote",title:"Gbaka ou maquis : où naissent les meilleures blagues ?",a:"Gbaka",b:"Maquis",sa:460,sb:540},
+{id:24,category:"humour",kind:"vote",title:"Tu ris plus avec les mots ou avec les grimaces ?",a:"Les mots",b:"Les grimaces",sa:400,sb:600},
+{id:25,category:"debats",kind:"debate",title:"Le coupé-décalé est-il en train de tuer la musique ivoirienne ?",a:"Oui",b:"Non",sa:470,sb:530},
+{id:26,category:"debats",kind:"debate",title:"Un mariage à des millions : honneur ou gaspillage ?",a:"Honneur",b:"Gaspillage",sa:420,sb:580},
+{id:27,category:"debats",kind:"debate",title:"Les réseaux sociaux rendent les gens méchants. Oui ou non ?",a:"Oui",b:"Non",sa:720,sb:280},
+{id:28,category:"debats",kind:"debate",title:"Le rap nouchi, comme celui de Himra, est-il l’avenir de la musique ivoirienne ?",a:"Oui",b:"Non",sa:660,sb:340},
+{id:29,category:"debats",kind:"debate",title:"Un artiste critiqué en ligne : il répond ou il se tait ?",a:"Il répond",b:"Il se tait",sa:390,sb:610},
+{id:30,category:"debats",kind:"debate",title:"Un artiste fait polémique : on l’écoute encore ou on le boycotte ?",a:"On l’écoute",b:"On boycotte",sa:510,sb:490}];
+var SEEDC={
+25:[{id:"s25_0",pseudo:"Awa_225",side:"a",body:"On ne crée plus rien, tout se ressemble.",likes:24},{id:"s25_1",pseudo:"Yao_ABJ",side:"b",body:"Il fait danser toute l’Afrique, c’est une force.",likes:31},{id:"s25_2",pseudo:"Mimi_Cocody",side:"b",body:"Chaque génération a son style, c’est normal.",likes:12}],
+26:[{id:"s26_0",pseudo:"Kouassi_BKE",side:"b",body:"Cet argent peut lancer un vrai projet.",likes:19},{id:"s26_1",pseudo:"Dalia_Yop",side:"a",body:"On le fait une fois, la famille doit être fière.",likes:15}],
+27:[{id:"s27_0",pseudo:"Fanta_Yop",side:"a",body:"On écrit ce qu’on n’oserait jamais dire en face.",likes:27},{id:"s27_1",pseudo:"Serge_Bke",side:"b",body:"Moi j’y trouve du soutien, ça dépend de qui tu suis.",likes:14}],
+28:[{id:"s28_0",pseudo:"Ange_225",side:"a",body:"Il parle comme la rue, les jeunes s’y retrouvent.",likes:18},{id:"s28_1",pseudo:"Nina_Abj",side:"b",body:"Il faut aussi des textes pour toutes les générations.",likes:22}],
+29:[{id:"s29_0",pseudo:"Rodrigue_CI",side:"a",body:"Répondre calmement, ça montre qu’on assume.",likes:11},{id:"s29_1",pseudo:"Salimata_Bke",side:"b",body:"Se taire, sinon on nourrit la polémique.",likes:26}],
+30:[{id:"s30_0",pseudo:"Jean_Marc_ABJ",side:"a",body:"On juge l’œuvre, pas la personne.",likes:17},{id:"s30_1",pseudo:"Estelle_Cocody",side:"b",body:"On ne peut pas applaudir quelqu’un et ignorer ses actes.",likes:21}]};
+var FAKE=[{pseudo:'Awa_225',points:480},{pseudo:'Yao_ABJ',points:350},{pseudo:'Mimi_Cocody',points:290},{pseudo:'Kouassi_BKE',points:210},{pseudo:'Dalia_Yop',points:140}];
+
+var JOKES=[
+{id:1,s:"Un clash éclate sur les réseaux à 22 h.",p:"À 22 h 05, tout le monde a déjà un avis. À 22 h 10, plus personne n’a de forfait.",ol:0},
+{id:2,s:"Mon cousin dit qu’il va faire le buzz cette semaine.",p:"Il l’a fait : dans le groupe WhatsApp de la famille, où on lui a demandé de supprimer la vidéo.",ol:0},
+{id:3,s:"Quand un buzz démarre, certains disent « je ne suis pas au courant ».",p:"Trois minutes plus tard, ils commentent déjà en quatorze lignes.",ol:0},
+{id:4,s:"Le vrai talent des Ivoiriens ?",p:"Avoir un avis solide sur un clash découvert il y a quatre minutes.",ol:0},
+{id:5,s:"Un artiste sort un nouveau single.",p:"Les cinq premières minutes : « c’est nul ». Cinq jours plus tard : « c’est ma chanson préférée ».",ol:8},
+{id:6,s:"Au maquis, le DJ lance le son du moment.",p:"Personne ne connaît les paroles, tout le monde chante avec une immense confiance.",ol:16},
+{id:7,s:"Mon forfait face à une vidéo buzz de trois minutes :",p:"Il a regardé la bande-annonce et m’a demandé de recharger.",ol:24},
+{id:8,s:"Le buzz, c’est comme un gbaka.",p:"Tout le monde monte, personne ne sait où ça va, mais l’apprenti crie très fort.",ol:32},
+{id:9,s:"Un influenceur annonce un live de cinq minutes.",p:"Trois heures plus tard, il dit « dernière question ».",ol:40},
+{id:10,s:"Mon voisin a lancé une chaîne de vidéos.",p:"Épisode un : il présente sa chaîne. Épisode deux : il présente l’épisode un.",ol:48},
+{id:11,s:"Après un débat en ligne de six heures :",p:"Personne n’a changé d’avis, mais tout le monde est reparti fatigué.",ol:56},
+{id:12,s:"Il a mille abonnés et se prend déjà pour une star.",p:"Il a demandé une table réservée au maquis.",ol:64},
+{id:13,s:"On dit qu’un buzz dure vingt-quatre heures.",p:"Sauf celui de ton cousin, qui reposte la même vidéo depuis trois semaines.",ol:72},
+{id:14,s:"Pendant un clash, ma maman demande : « C’est qui, ces deux-là ? »",p:"Cinq minutes plus tard, elle a choisi son camp : le plus poli. Et elle a raison.",ol:80},
+{id:15,s:"Un fan dit : « Moi, je ne suis pas dans les clashs. »",p:"Il a quatorze captures d’écran sauvegardées au cas où.",ol:88},
+{id:16,s:"Sur les réseaux, il y a trois sortes de gens.",p:"Ceux qui lancent le buzz, ceux qui le commentent, et ceux qui disent « je n’ai pas le temps pour ça » en six commentaires.",ol:96},
+{id:17,s:"Une rumeur circule : un grand concert arrive à Abidjan.",p:"Cinq minutes plus tard, tout le monde connaît quelqu’un qui connaît le cousin du producteur.",ol:104},
+{id:18,s:"Quand le coupé-décalé passe au maquis à 23 h,",p:"même ceux qui disaient « je suis fatigué » retrouvent leurs jambes.",ol:112},
+{id:19,s:"Mon ami veut être célèbre avant la fin de l’année.",p:"Il a déjà un nom de scène, un logo, et zéro chanson.",ol:120},
+{id:20,s:"Le buzz et le forfait ont un point commun.",p:"Ils disparaissent à toute vitesse au moment où tu en as le plus besoin.",ol:128},
+{id:21,s:"Pourquoi les Ivoiriens adorent les débats ?",p:"Parce que tout le monde a raison... chacun de son côté.",ol:136},
+{id:22,s:"Un clash de deux minutes s’est transformé en feuilleton.",p:"Les gens attendent déjà la saison deux, avec la même dispute et les mêmes acteurs.",ol:144},
+{id:23,s:"L’artiste dit : « Je suis tranquille, je ne réponds pas. »",p:"Dix minutes plus tard, il répond avec un message de huit paragraphes.",ol:152},
+{id:24,s:"Le chanteur promet une grosse surprise à ses fans.",p:"La surprise : un appel à s’abonner à sa chaîne.",ol:160},
+{id:25,s:"Le secret du buzz ?",p:"Faire un truc, le dire à trois amis, et espérer que l’un d’eux déteste ça et le raconte à tout le monde.",ol:168},
+{id:26,s:"Lundi matin au bureau : « Vous avez vu ce qui s’est passé hier ? »",p:"Les dossiers attendront, le débat a la priorité.",ol:176},
+{id:27,s:"Un gars m’a dit : « Je ne regarde plus les polémiques. »",p:"Il m’a ensuite raconté toute la polémique, avec les détails.",ol:184},
+{id:28,s:"Trois choses voyagent très vite en Côte d’Ivoire.",p:"La lumière, le son, et la rumeur d’un concert surprise.",ol:192},
+{id:29,s:"Un influenceur dit : « Ceci n’est pas une publicité. »",p:"Trois secondes plus tard : « Code promo : BUZZ10 ».",ol:200},
+{id:30,s:"Mon frère a regardé une vidéo virale jusqu’à la fin.",p:"C’est la seule chose qu’il a terminée cette année.",ol:208}];
+JOKES.forEach(function(x){x.l=200+(x.id*37)%300;x.m=40+(x.id*53)%120});
+
+/* ---------- mode démo (sur le téléphone) ---------- */
+function localApi(){
+var KEY='beuze_demo_v1',st=read();
+function read(){try{var s=JSON.parse(localStorage.getItem(KEY));if(s&&s.votes){if(!s.start)s.start=Date.now();if(!s.jr)s.jr={};return s}}catch(e){}return{user:null,votes:{},mine:[],liked:{},gone:{},start:Date.now(),jr:{}}}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}}
+function later(v){return new Promise(function(r){setTimeout(function(){r(v)},180)})}
+function view(q){var v=st.votes[q.id]||null;return{id:q.id,category:q.category,kind:q.kind,title:q.title,a:q.a,b:q.b,votesA:q.sa+(v==='a'?1:0),votesB:q.sb+(v==='b'?1:0),myVote:v}}
+return{
+init:function(){return later(st.user)},
+signUp:function(p){st.user={pseudo:p,points:0};save();return later(st.user)},
+questions:function(){return later(SEED.map(view))},
+vote:function(id,side){if(!st.votes[id]){st.votes[id]=side;st.user.points+=PTS;save()}var q=SEED.filter(function(x){return x.id===id})[0],v=view(q);return later({votesA:v.votesA,votesB:v.votesB,points:st.user.points})},
+comments:function(id){var base=(SEEDC[id]||[]).map(function(c){return{id:c.id,pseudo:c.pseudo,side:c.side,body:c.body,likes:c.likes+(st.liked[c.id]?1:0),liked:!!st.liked[c.id],mine:false}}).filter(function(c){return!st.gone[c.id]});base.sort(function(a,b){return b.likes-a.likes});var mine=st.mine.filter(function(c){return c.qid===id}).map(function(c){return{id:c.id,pseudo:st.user.pseudo,side:c.side,body:c.body,likes:st.liked[c.id]?1:0,liked:!!st.liked[c.id],mine:true}}).reverse();return later(mine.concat(base))},
+addComment:function(id,body){st.mine.push({id:'m'+Date.now(),qid:id,side:st.votes[id],body:body});save();return later(true)},
+like:function(cid){st.liked[cid]=!st.liked[cid];save();return later(true)},
+report:function(cid){st.gone[cid]=true;save();return later(true)},
+leaderboard:function(){var l=FAKE.concat([{pseudo:st.user.pseudo,points:st.user.points,me:true}]);l.sort(function(a,b){return b.points-a.points});return later(l.slice(0,20))},
+jokes:function(){var now=Date.now();var out=JOKES.filter(function(x){return st.start+x.ol*36e5<=now}).map(function(x){var r=st.jr[x.id]||null;return{id:x.id,setup:x.s,punch:x.p,at:st.start+x.ol*36e5,lol:x.l+(r==='lol'?1:0),meh:x.m+(r==='meh'?1:0),my:r}});out.sort(function(a,b){return b.at-a.at||a.id-b.id});return later(out)},
+react:function(id,kind){if(!st.jr[id]){st.jr[id]=kind;st.user.points+=JPTS;save()}return later({points:st.user.points})},
+reset:function(){try{localStorage.removeItem(KEY)}catch(e){}}
+}}
+
+/* ---------- mode réel (Supabase) ---------- */
+function sbApi(){
+var sb=null,me=null;
+function lib(){return new Promise(function(res,rej){if(window.supabase)return res();var s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js';s.onload=res;s.onerror=function(){rej(new Error('connexion'))};document.head.appendChild(s)})}
+function must(r){if(r.error)throw r.error;return r.data}
+async function loadMe(){var s=(await sb.auth.getSession()).data.session;if(!s)return null;var r=await sb.from('profiles').select('pseudo,points').eq('id',s.user.id).maybeSingle();if(!r.data)return null;me={id:s.user.id,pseudo:r.data.pseudo,points:r.data.points};return me}
+return{
+init:async function(){await lib();sb=window.supabase.createClient(CFG.SUPABASE_URL,CFG.SUPABASE_ANON_KEY);return loadMe()},
+signUp:async function(p){var s=(await sb.auth.getSession()).data.session;if(!s)must(await sb.auth.signInAnonymously());must(await sb.rpc('create_profile',{p_pseudo:p}));return loadMe()},
+questions:async function(){var qs=must(await sb.from('questions').select('id,category,kind,title,option_a,option_b').eq('published',true).order('created_at',{ascending:false}).limit(100));var st=must(await sb.from('question_stats').select('*'));var vs=must(await sb.from('votes').select('question_id,side'));var sm={},vm={};st.forEach(function(x){sm[x.question_id]=x});vs.forEach(function(x){vm[x.question_id]=x.side});return qs.map(function(q){var s=sm[q.id]||{votes_a:0,votes_b:0};return{id:q.id,category:q.category,kind:q.kind,title:q.title,a:q.option_a,b:q.option_b,votesA:Number(s.votes_a),votesB:Number(s.votes_b),myVote:vm[q.id]||null}})},
+vote:async function(id,side){must(await sb.rpc('cast_vote',{p_question:id,p_side:side}));var s=must(await sb.from('question_stats').select('*').eq('question_id',id).single());var p=await loadMe();return{votesA:Number(s.votes_a),votesB:Number(s.votes_b),points:p?p.points:0}},
+comments:async function(id){var cs=must(await sb.from('comments').select('id,user_id,pseudo,side,body,likes').eq('question_id',id).eq('hidden',false).order('likes',{ascending:false}).order('created_at',{ascending:false}).limit(50));var ls=must(await sb.from('comment_likes').select('comment_id'));var lm={};ls.forEach(function(x){lm[x.comment_id]=true});return cs.map(function(c){return{id:c.id,pseudo:c.pseudo,side:c.side,body:c.body,likes:c.likes,liked:!!lm[c.id],mine:me&&c.user_id===me.id}})},
+addComment:async function(id,body){must(await sb.rpc('add_comment',{p_question:id,p_body:body}));return true},
+like:async function(cid){must(await sb.rpc('like_comment',{p_comment:cid}));return true},
+report:async function(cid){must(await sb.rpc('report_comment',{p_comment:cid}));return true},
+leaderboard:async function(){var r=must(await sb.from('profiles').select('pseudo,points').order('points',{ascending:false}).limit(20));return r.map(function(x){return{pseudo:x.pseudo,points:x.points,me:me&&x.pseudo===me.pseudo}})},
+jokes:async function(){var js=must(await sb.from('jokes').select('id,setup,punch,publish_at').order('publish_at',{ascending:false}).order('id',{ascending:true}).limit(60));var st=must(await sb.from('joke_stats').select('*'));var rs=must(await sb.from('joke_reactions').select('joke_id,kind'));var sm={},rm={};st.forEach(function(x){sm[x.joke_id]=x});rs.forEach(function(x){rm[x.joke_id]=x.kind});return js.map(function(x){var s=sm[x.id]||{lol:0,meh:0};return{id:x.id,setup:x.setup,punch:x.punch,at:new Date(x.publish_at).getTime(),lol:Number(s.lol),meh:Number(s.meh),my:rm[x.id]||null}})},
+react:async function(id,kind){must(await sb.rpc('react_joke',{p_joke:id,p_kind:kind}));var p=await loadMe();return{points:p?p.points:0}},
+reset:function(){}
+}}
+
+/* ---------- état et écrans ---------- */
+var api=DEMO?localApi():sbApi();
+var S={user:null,tab:'home',cat:null,qs:[]};
+var root=$('#app');
+var installEvt=null;
+window.addEventListener('beforeinstallprompt',function(e){e.preventDefault();installEvt=e});
+
+function setPoints(n){S.user.points=n;var p=$('#pill');if(p){p.textContent=n+' pts';p.classList.remove('pop');void p.offsetWidth;p.classList.add('pop')}}
+function skeleton(box,n){for(var i=0;i<(n||2);i++)box.appendChild(h('div',{class:'skel'}))}
+
+function shell(){
+root.innerHTML='';
+var nav=h('nav',{class:'nav'});
+[['home','Accueil'],['rank','Classement'],['me','Profil']].forEach(function(t){nav.appendChild(h('button',{class:'tab',type:'button','data-t':t[0],onclick:function(){go(t[0])}},icon(t[0]),h('span',null,t[1])))});
+root.appendChild(h('div',{class:'hdr'},logo(34),h('div',{class:'name'},'Beuze CI'),h('div',{class:'pill',id:'pill'},S.user.points+' pts')));
+root.appendChild(h('main',{id:'view'}));
+root.appendChild(nav);
+}
+function go(t){
+S.tab=t;
+document.querySelectorAll('.tab').forEach(function(b){b.classList.toggle('on',b.getAttribute('data-t')===t)});
+var v=$('#view');v.innerHTML='';v.classList.remove('enter');void v.offsetWidth;v.classList.add('enter');
+if(t==='home')viewHome(v);else if(t==='rank')viewRank(v);else viewMe(v);
+window.scrollTo(0,0);
+}
+
+function loadQs(){return api.questions().then(function(r){S.qs=r}).catch(function(e){S.qs=[];toast(msg(e),'err')})}
+
+function viewHome(v){
+var cats=CATS.filter(function(c){return(c.id!=='debats'||DEB)&&(c.id!=='blagues'||JOK)});
+if(!S.cat||!cats.some(function(c){return c.id===S.cat}))S.cat=cats[0].id;
+var chips=h('div',{class:'chips'});
+cats.forEach(function(c){chips.appendChild(h('button',{class:'chip'+(c.id===S.cat?' on':''),type:'button',onclick:function(){if(S.cat!==c.id){S.cat=c.id;go('home')}}},c.n))});
+v.appendChild(chips);
+if(DEMO)v.appendChild(h('div',{class:'note'},'Mode démo : les exemples sont fictifs et tes données restent sur ce téléphone.'));
+var list=h('div');v.appendChild(list);
+if(S.cat==='blagues'){skeleton(list,2);api.jokes().then(function(js){if(S.tab==='home'&&S.cat==='blagues')fillJokes(list,js)}).catch(function(e){list.innerHTML='';toast(msg(e),'err')});return}
+if(!S.qs.length){skeleton(list);loadQs().then(function(){if(S.tab==='home')fill(list)})}else fill(list);
+}
+function fill(list){
+list.innerHTML='';
+var items=S.qs.filter(function(q){return q.category===S.cat&&(q.kind!=='debate'||DEB)});
+if(!items.length){list.appendChild(h('div',{class:'empty'},'Pas encore de question ici. Reviens bientôt.'));return}
+items.forEach(function(q,i){var w=h('div',{class:'qwrap enter'});w.style.animationDelay=(i*50)+'ms';w.appendChild(cardEl(q,w,false));if(q.kind==='debate'&&DEB)w.appendChild(debateEl(q));list.appendChild(w)});
+}
+
+function cardEl(q,wrap,animate){
+var c=h('div',{class:'card'});
+c.appendChild(h('div',{class:'tag'},TAGS[q.category]||''));
+c.appendChild(h('div',{class:'q'},q.title));
+c.appendChild(opt(q,'a',wrap,animate));
+c.appendChild(opt(q,'b',wrap,animate));
+if(q.myVote)c.appendChild(h('button',{class:'share',type:'button',onclick:function(){share(q)}},'Partager sur WhatsApp'));
+else c.appendChild(h('div',{class:'hint'},'Choisis ton camp pour voir les résultats'));
+return c;
+}
+function opt(q,s,wrap,animate){
+var voted=!!q.myVote,p=percents(q)[s];
+var bar=h('span',{class:'bar'}),pc=h('span',{class:'pct'},voted?p+' %':'');
+var b=h('button',{class:'opt'+(q.myVote===s?' mine':''),type:'button',onclick:function(){doVote(q,s,wrap)}},bar,h('span',{class:'lbl'},q[s]),pc);
+if(voted){if(animate){requestAnimationFrame(function(){requestAnimationFrame(function(){bar.style.transform='scaleX('+p/100+')'})});countUp(pc,p)}else bar.style.transform='scaleX('+p/100+')'}
+return b;
+}
+function replaceCard(q,wrap,animate){wrap.replaceChild(cardEl(q,wrap,animate),wrap.firstChild)}
+function doVote(q,s,wrap){
+if(q.myVote)return;
+q.myVote=s;if(s==='a')q.votesA++;else q.votesB++;
+replaceCard(q,wrap,true);
+if(navigator.vibrate)try{navigator.vibrate(15)}catch(e){}
+toast('+'+PTS+' pts');
+if(q._hint)q._hint();
+api.vote(q.id,s).then(function(r){q.votesA=r.votesA;q.votesB=r.votesB;setPoints(r.points);replaceCard(q,wrap,false)}).catch(function(e){q.myVote=null;if(s==='a')q.votesA--;else q.votesB--;replaceCard(q,wrap,false);if(q._hint)q._hint();toast(msg(e),'err')});
+}
+function share(q){
+var camp=q[q.myVote];
+var text='Je suis dans le camp « '+camp+' » sur Beuze CI : '+q.title+' Et toi ?';
+var url=location.href.split('#')[0];
+if(navigator.share){navigator.share({text:text,url:url}).catch(function(){})}
+else window.open('https://wa.me/?text='+encodeURIComponent(text+' '+url),'_blank');
+}
+
+function fillJokes(list,js){
+list.innerHTML='';
+list.appendChild(h('div',{class:'note'},'De nouvelles blagues du buzz arrivent chaque jour. Reviens vite !'));
+if(!js.length){list.appendChild(h('div',{class:'empty'},'La première blague arrive bientôt.'));return}
+js.forEach(function(j,i){var w=h('div',{class:'qwrap enter'});w.style.animationDelay=(i*50)+'ms';w.appendChild(jokeEl(j));list.appendChild(w)});
+}
+function jopt(label,p,mine){
+var bar=h('span',{class:'bar'}),pc=h('span',{class:'pct'},p+' %');
+var o=h('div',{class:'opt'+(mine?' mine':''),style:'cursor:default'},bar,h('span',{class:'lbl'},label),pc);
+requestAnimationFrame(function(){requestAnimationFrame(function(){bar.style.transform='scaleX('+p/100+')'})});
+return o;
+}
+function jokeEl(j){
+var c=h('div',{class:'card'});
+var fresh=Date.now()-j.at<864e5;
+c.appendChild(h('div',{class:'tag'},'Blague du buzz'+(fresh?' · Nouveau':'')));
+c.appendChild(h('div',{class:'q'},j.setup));
+var area=h('div');c.appendChild(area);
+var shown=!!j.my;
+function react(kind){
+if(j.my)return;
+j.my=kind;if(kind==='lol')j.lol++;else j.meh++;
+draw(false);
+if(navigator.vibrate)try{navigator.vibrate(15)}catch(e){}
+toast('+'+JPTS+' pts');
+api.react(j.id,kind).then(function(r){setPoints(r.points)}).catch(function(e){if(kind==='lol')j.lol--;else j.meh--;j.my=null;draw(false);toast(msg(e),'err')});
+}
+function draw(animate){
+area.innerHTML='';
+if(!shown){area.appendChild(h('button',{class:'btn',type:'button',style:'width:100%',onclick:function(){shown=true;draw(true)}},'Voir la chute'));return}
+var p=h('div',{class:'punch'},j.punch);area.appendChild(p);
+if(animate)p.animate([{opacity:0,transform:'translateY(8px)'},{opacity:1,transform:'none'}],{duration:320,easing:'cubic-bezier(.22,1,.36,1)'});
+if(!j.my){
+var row=h('div',{class:'row',style:'margin-top:12px'});
+row.appendChild(h('button',{class:'btn',type:'button',style:'flex:1',onclick:function(){react('lol')}},'Mort de rire'));
+row.appendChild(h('button',{class:'btn alt',type:'button',style:'flex:1',onclick:function(){react('meh')}},'Bof'));
+area.appendChild(row);
+}else{
+var t=(j.lol+j.meh)||1,a=Math.round(j.lol*100/t);
+var box=h('div',{style:'margin-top:12px'});
+box.appendChild(jopt('Mort de rire',a,j.my==='lol'));
+box.appendChild(jopt('Bof',100-a,j.my==='meh'));
+area.appendChild(box);
+}
+area.appendChild(h('button',{class:'share',type:'button',style:'margin-top:4px',onclick:function(){shareJoke(j)}},'Partager sur WhatsApp'));
+}
+draw(false);
+return c;
+}
+function shareJoke(j){
+var text=j.setup+' '+j.punch+' (Blague du buzz sur Beuze CI)';
+var url=location.href.split('#')[0];
+if(navigator.share){navigator.share({text:text,url:url}).catch(function(){})}
+else window.open('https://wa.me/?text='+encodeURIComponent(text+' '+url),'_blank');
+}
+
+function debateEl(q){
+var box=h('div',{class:'debate'});
+box.appendChild(h('div',{class:'dh'},'Avis de la communauté',h('span',null,'Visibles par tous')));
+var list=h('div');box.appendChild(list);
+var inp=h('input',{class:'inp',placeholder:'Donne ton avis',maxlength:'140',autocomplete:'off'});
+var hint=h('div',{class:'hint'});
+var err=h('div',{class:'err',role:'alert'});
+var busy=false;
+function showHint(){hint.textContent=q.myVote?'Ton camp : '+q[q.myVote]:'Vote d\u2019abord pour choisir ton camp'}
+q._hint=showHint;showHint();
+function load(){
+list.innerHTML='';skeleton(list,2);list.childNodes.forEach(function(n){n.classList.add('s')});
+api.comments(q.id).then(function(cs){
+list.innerHTML='';
+if(!cs.length){list.appendChild(h('div',{class:'empty'},'Aucun avis pour l\u2019instant. Lance le débat !'));return}
+cs.forEach(function(c,i){var e=commentEl(q,c,list);e.style.animation='enter .3s var(--out) both';e.style.animationDelay=(i*40)+'ms';list.appendChild(e)});
+}).catch(function(e){list.innerHTML='';toast(msg(e),'err')});
+}
+function post(){
+if(busy)return;
+var t=inp.value.trim();
+if(!q.myVote){err.textContent='Vote d\u2019abord pour choisir ton camp';return}
+if(!t){err.textContent='Écris ton avis d\u2019abord';return}
+var bt=badText(t);if(bt){err.textContent=bt;return}
+busy=true;
+api.addComment(q.id,t).then(function(){inp.value='';busy=false;load()}).catch(function(e){busy=false;err.textContent=msg(e)});
+}
+inp.oninput=function(){err.textContent=''};
+inp.onkeydown=function(e){if(e.key==='Enter')post()};
+box.appendChild(h('div',{class:'row'},inp,h('button',{class:'btn',type:'button',onclick:post},'Publier')));
+box.appendChild(err);box.appendChild(hint);
+load();
+return box;
+}
+function commentEl(q,c,list){
+var lk=h('button',{type:'button',class:c.liked?'on':''},'\u2665 '+c.likes);
+lk.onclick=function(){
+c.liked=!c.liked;c.likes+=c.liked?1:-1;lk.textContent='\u2665 '+c.likes;lk.classList.toggle('on',c.liked);
+lk.animate([{transform:'scale(1)'},{transform:'scale(1.3)'},{transform:'scale(1)'}],{duration:300,easing:'cubic-bezier(.34,1.56,.64,1)'});
+api.like(c.id).catch(function(e){c.liked=!c.liked;c.likes+=c.liked?1:-1;lk.textContent='\u2665 '+c.likes;lk.classList.toggle('on',c.liked);toast(msg(e),'err')});
+};
+var acts=h('div',{class:'ca'},lk);
+var el=h('div',{class:'cm'});
+if(!c.mine)acts.appendChild(h('button',{type:'button',onclick:function(){api.report(c.id).then(function(){el.style.transition='opacity .3s';el.style.opacity='0';setTimeout(function(){el.remove()},300);toast('Merci, signalement envoyé')}).catch(function(e){toast(msg(e),'err')})}},'Signaler'));
+el.appendChild(h('div',{class:'av'},(c.pseudo||'?').charAt(0).toUpperCase()));
+el.appendChild(h('div',{class:'cb'},h('div',{class:'cw'},h('span',null,c.mine?'Toi':c.pseudo),h('span',{class:'camp'+(c.side==='b'?' b':'')},q[c.side])),h('div',{class:'ct'},c.body),acts));
+return el;
+}
+
+function viewRank(v){
+v.appendChild(h('div',{class:'q',style:'margin:4px 0 12px'},'Classement des joueurs'));
+var box=h('div');v.appendChild(box);skeleton(box,3);box.childNodes.forEach(function(n){n.classList.add('s')});
+api.leaderboard().then(function(l){
+box.innerHTML='';
+l.forEach(function(x,i){var r=h('div',{class:'rk'+(x.me?' me':'')},h('div',{class:'n'},i+1),h('div',{class:'p'},x.me?x.pseudo+' (toi)':x.pseudo),h('div',{class:'s'},x.points+' pts'));r.style.animationDelay=(i*40)+'ms';box.appendChild(r)});
+}).catch(function(e){box.innerHTML='';toast(msg(e),'err')});
+}
+
+function viewMe(v){
+var voted=S.qs.filter(function(q){return q.myVote}).length;
+v.appendChild(h('div',{class:'prof'},h('div',{class:'av'},S.user.pseudo.charAt(0).toUpperCase()),h('div',{class:'q',style:'margin:0'},S.user.pseudo)));
+v.appendChild(h('div',{class:'stats'},h('div',{class:'stat'},h('b',null,String(S.user.points)),h('span',null,'points')),h('div',{class:'stat'},h('b',null,String(voted)),h('span',null,'votes'))));
+v.appendChild(h('button',{class:'btn',type:'button',style:'width:100%',onclick:function(){shareApp()}},'Inviter des amis sur WhatsApp'));
+if(installEvt)v.appendChild(h('button',{class:'btn alt',type:'button',style:'width:100%;margin-top:10px',onclick:function(){installEvt.prompt();installEvt=null;go('me')}},'Installer l\u2019application'));
+else v.appendChild(h('div',{class:'hint'},'Pour l\u2019installer : menu du navigateur, puis « Ajouter à l\u2019écran d\u2019accueil ».'));
+if(DEMO)v.appendChild(h('button',{class:'btn alt',type:'button',style:'width:100%;margin-top:10px',onclick:function(){api.reset();location.reload()}},'Réinitialiser la démo'));
+}
+function shareApp(){
+var text='Viens jouer au Beuze CI : vote, débats et classement sur les sujets du moment.';
+var url=location.href.split('#')[0];
+if(navigator.share){navigator.share({text:text,url:url}).catch(function(){})}
+else window.open('https://wa.me/?text='+encodeURIComponent(text+' '+url),'_blank');
+}
+
+function onboarding(){
+root.innerHTML='';
+var err=h('div',{class:'err',role:'alert'});
+var inp=h('input',{class:'inp',style:'width:100%',placeholder:'Ton pseudo',maxlength:'20',autocomplete:'off',autocapitalize:'off','aria-label':'Pseudo'});
+var busy=false;
+function submit(){
+if(busy)return;
+var p=inp.value.trim();
+if(!/^[A-Za-z0-9_]{3,20}$/.test(p)){err.textContent='3 à 20 caractères : lettres, chiffres ou _';return}
+if(badText(p)){err.textContent='Choisis un autre pseudo';return}
+busy=true;
+api.signUp(p).then(function(u){S.user=u;enter()}).catch(function(e){busy=false;err.textContent=msg(e)});
+}
+inp.oninput=function(){err.textContent=''};
+inp.onkeydown=function(e){if(e.key==='Enter')submit()};
+root.appendChild(h('div',{class:'splash enter'},logo(72),h('h1',null,'Beuze CI'),h('p',null,'Vote, débats et classement sur les sujets du moment.'),h('div',{class:'form'},inp,err,h('button',{class:'btn',type:'button',onclick:submit},'Entrer'))));
+}
+function enter(){S.qs=[];shell();go('home')}
+
+function boot(){
+root.innerHTML='';
+root.appendChild(h('div',{class:'splash'},logo(72)));
+api.init().then(function(u){if(u){S.user=u;enter()}else onboarding()}).catch(function(e){root.innerHTML='';root.appendChild(h('div',{class:'splash'},logo(72),h('p',{style:'margin-top:16px'},msg(e)),h('button',{class:'btn',type:'button',onclick:boot},'Réessayer')))});
+}
+boot();
+if('serviceWorker' in navigator&&location.protocol.indexOf('http')===0)navigator.serviceWorker.register('sw.js').catch(function(){});
+})();
+</script>
+</body>
+</html>
